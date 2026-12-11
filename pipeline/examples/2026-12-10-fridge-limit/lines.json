@@ -1,0 +1,65 @@
+[
+ {
+  "id": "n01",
+  "who": "nar",
+  "voice": "Fenrir",
+  "style": "Say in Russian, a teenage boy telling a strange story about his home, calm, serious, deadpan, brisk pace",
+  "text": "У нас дома холодильник открывается двадцать раз в день. Двадцать первый раз — замок до полуночи."
+ },
+ {
+  "id": "n02",
+  "who": "nar",
+  "voice": "Fenrir",
+  "style": "Say in Russian, a teenage boy telling a strange story about his home, calm, serious, deadpan, brisk pace",
+  "text": "Папа открывает его просто посмотреть. Ничего не берёт. Минус один. Кот научился открывать сам. Сидит там. Ему нравится. Минус два."
+ },
+ {
+  "id": "n03",
+  "who": "nar",
+  "voice": "Fenrir",
+  "style": "Say in Russian, a teenage boy telling a strange story about his home, calm, serious, deadpan, brisk pace",
+  "text": "Но каждое утро на счётчике уже пять. Кто-то открывает ночью."
+ },
+ {
+  "id": "d01",
+  "who": "dad",
+  "voice": "Algenib",
+  "style": "Say in Russian, a tired dad, flat and dismissive, low voice, without looking up",
+  "text": "Это сквозняк."
+ },
+ {
+  "id": "n04",
+  "who": "nar",
+  "voice": "Fenrir",
+  "style": "Say in Russian, a teenage boy telling a strange story about his home, calm, serious, deadpan, brisk pace",
+  "text": "Тридцать первое декабря. Семь вечера. На счётчике девятнадцать. Внутри оливье, торт и холодец. Гости в восемь. Одно открытие на всё."
+ },
+ {
+  "id": "d02",
+  "who": "dad",
+  "voice": "Algenib",
+  "style": "Say in Russian, a tired dad, flat and dismissive, low voice, without looking up",
+  "text": "Никто. Не трогает. Холодильник."
+ },
+ {
+  "id": "n05",
+  "who": "nar",
+  "voice": "Fenrir",
+  "style": "Say in Russian, a teenage boy telling a strange story about his home, calm, serious, deadpan, brisk pace",
+  "text": "Я поставил камеру, чтобы поймать ночного вора. Три часа ночи. Это я. В пижаме. С ложкой."
+ },
+ {
+  "id": "n06",
+  "who": "nar",
+  "voice": "Fenrir",
+  "style": "Say in Russian, a teenage boy telling a strange story about his home, calm, serious, deadpan, brisk pace",
+  "text": "Ладно. Открыли один раз и вынесли всё сразу. Двадцать из двадцати. Ночью я снова встал в три часа. Холодильник мне был уже не нужен. Всё стояло на столе."
+ },
+ {
+  "id": "d03",
+  "who": "dad",
+  "voice": "Algenib",
+  "style": "Say in Russian, a tired dad, flat and dismissive, low voice, without looking up",
+  "text": "Это сквозняк."
+ }
+]

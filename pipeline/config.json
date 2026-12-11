@@ -1,0 +1,12 @@
+{
+  "schedule": "каждый день 20:00 (Asia/Qyzylorda)",
+  "voice_engine": "gemini",
+  "voice_engine_note": "gemini = бесплатно (10 запросов в день на модель); eleven = ElevenLabs (~1000 кредитов на ролик); eleven_then_gemini = ElevenLabs пока оценка остатка > eleven_reserve_credits",
+  "eleven_credits_at_start": 6500,
+  "eleven_start_date": "2026-12-10",
+  "eleven_reserve_credits": 1500,
+  "upload_privacy": "private",
+  "auto_public": false,
+  "target_seconds": [45, 75],
+  "language": "ru"
+}

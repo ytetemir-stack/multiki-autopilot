@@ -4,8 +4,91 @@ A personal AI pipeline that makes one original vertical cartoon a day and upload
 
 1. **Trends** — finds the week's most-watched animated Shorts and has an AI video model break down their hook, structure and pacing.
 2. **Script** — an original first-person absurd-humor story: a "rule of the world", escalating gags, a twist and a callback ending.
-3. **Voice** — TTS voices per character, word timings from speech recognition, lip sync from the audio.
+3. **Voice** — TTS voices per character (Gemini TTS or ElevenLabs), word timings from speech recognition, lip sync from the audio.
 4. **Animation** — characters, sets and camera drawn in code, rendered at 1080×1920 with captions, procedural SFX and a synthesized score.
-5. **Upload** — generated title, description, tags and thumbnail; uploaded as private for review via the YouTube Data API.
+5. **Upload** — generated title, description, tags and thumbnail; uploaded as **private** for review via the YouTube Data API.
 
-Built with Claude Code. Site + privacy policy: https://ytetemir-stack.github.io/multiki-autopilot/
+The daily run is driven by an AI coding agent (Claude Code) on a schedule: it follows [`pipeline/RUNBOOK.md`](pipeline/RUNBOOK.md) step by step and calls the scripts below.
+
+Site + privacy policy: https://ytetemir-stack.github.io/multiki-autopilot/
+
+## Repository layout
+
+```
+index.html                  GitHub Pages site (homepage + privacy policy)
+pipeline/
+  RUNBOOK.md                the daily procedure the agent follows (in Russian)
+  config.json               voice engine, upload privacy, target length
+  tools/
+    trends.py               trending animated Shorts via yt-dlp search (no API quota)
+    youtube.py              stdlib-only OAuth (PKCE, loopback) + resumable upload, publish, trends, my stats
+    thumb.py                thumbnail: poster frame + caps hook text
+    new_episode.ps1         copies template/ into episodes/<date>-<slug>/
+  template/                 the cartoon engine copied for each episode
+    story.js chars.js worlds.js toon.js main.js   scenes, characters, sets, drawing, timeline
+    lines.json SCRIPT.md    dialogue lines and shot list
+    tools/tts_gemini.py     Gemini TTS -> out/raw/*.wav
+    tools/tts_eleven.py     ElevenLabs TTS -> out/raw/*.wav
+    tools/voice.py          per-character pitch/speed/EQ, lip-sync envelopes
+    tools/asr.py words.py   word timings (faster-whisper) for captions
+    tools/subs.py           caption cues + .srt
+    music/score.py mix.py   synthesized score, SFX and the final mix
+    build.ps1               full render: voices -> events -> music -> mix -> video -> master -> poster
+  examples/2026-12-10-fridge-limit/   a real episode (code + script, no media)
+```
+
+## Requirements
+
+- Windows + PowerShell (scripts use `.ps1`; the Python/JS parts are cross-platform)
+- Python 3.12, Node.js 20+, FFmpeg, `yt-dlp`, Pillow
+- `faster-whisper` for word timings
+- the code-rendering library used by `build.ps1` (`-Library`, default `%USERPROFILE%\lemo-opuscar`: `core/render/*.mjs` + Playwright/Chrome) and an FFmpeg helper (`-FfmpegSkill`)
+
+## Keys and secrets
+
+Nothing secret is stored in this repo. See [`.env.example`](.env.example):
+
+| What | Where it lives (outside the repo) |
+|---|---|
+| `GEMINI_API_KEY` | environment variable, or `~/.config/watch/.env` |
+| `ELEVENLABS_API_KEY` | environment variable (optional) |
+| YouTube OAuth client | `~/.config/autopilot/client_secret.json` (Google Cloud → OAuth client, type *Desktop app*) |
+| YouTube refresh token | `~/.config/autopilot/youtube_token.json` (created by `youtube.py auth`) |
+
+`.gitignore` blocks `.env`, `client_secret*.json`, token files, episode media and the run log.
+
+## Running it
+
+```powershell
+cd pipeline
+
+# one-time: authorize the YouTube channel (opens a browser)
+python tools\youtube.py auth
+python tools\youtube.py whoami
+
+# 1. trends
+python tools\trends.py --out $env:TEMP\trends.json
+
+# 2. new episode from the template, then write SCRIPT.md + lines.json and edit story.js/chars.js/worlds.js
+$ep = powershell -File tools\new_episode.ps1 -Slug my-idea
+
+# 3. voices (inside the episode folder)
+cd $ep
+python tools\tts_gemini.py          # or: python tools\tts_eleven.py
+python tools\asr.py voices lines.json --words out\words.json
+
+# 4. render -> <episode>.mp4 + poster.jpg
+powershell -File build.ps1
+
+# 5. thumbnail + private upload
+python ..\..\tools\thumb.py out\poster_2.5.jpg "SHORT HOOK" -o thumbnail.jpg
+python ..\..\tools\youtube.py upload <episode>.mp4 --meta meta.json --thumb thumbnail.jpg
+```
+
+Uploads are always private unless `config.json` has `"auto_public": true`; I review and publish by hand.
+
+## Status
+
+The daily mode is being reworked: instead of rendering and uploading a video, the autopilot will produce a script plus prompts for ChatGPT/Gemini video tools. The rendering engine stays here as the reference implementation.
+
+Built with Claude Code.
