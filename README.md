@@ -91,4 +91,6 @@ Uploads are always private unless `config.json` has `"auto_public": true`; I rev
 
 The daily mode is being reworked: instead of rendering and uploading a video, the autopilot will produce a script plus prompts for ChatGPT/Gemini video tools. The rendering engine stays here as the reference implementation.
 
+See [CHANGELOG.md](CHANGELOG.md) for releases.
+
 Built with Claude Code.
