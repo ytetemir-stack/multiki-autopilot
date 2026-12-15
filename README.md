@@ -99,6 +99,11 @@ Output: `daily/<date>-<slug>/PACK.md` and `prompts.json`. Nothing is rendered or
 
 The original fully automatic video mode (render + private upload) is kept as `RUNBOOK_video_legacy.md` / `config_video_legacy.json`.
 
+## Stats and weekly compilation (since v0.3.0)
+
+- `pipeline/tools/stats.py` (read-only): latest videos of the channel with views, likes, hours since publish and, with the YouTube Analytics read-only scope, average % viewed and views in the first 48 h. Each video is matched to the style of the daily pack it came from (pack date ↔ publish date, pack title, or a `стиль: <id>` label in the description). Writes `stats.json` + `stats.csv` and a short summary that the daily run puts into `PACK.md`; after the 14-day A/B test (`config.json` → `ab_test`) the pack carries a verdict: keep 1–2 styles. Analytics uses its own token: `python tools/stats.py auth`.
+- `pipeline/tools/weekly.py`: on Sundays (step 7 of the daily run, `RUNBOOK_WEEKLY.md`) ffmpeg joins the 5–7 newest finished Shorts from the drop folder into one regular 1920×1080 video of 3–5 minutes with «Часть N» cards, loudness-matched, plus `cover.jpg` and `WEEKLY.md` (titles, description with chapters, tags). Clips used once are skipped next week. Nothing is uploaded.
+
 See [CHANGELOG.md](CHANGELOG.md) for releases.
 
 Built with Claude Code.

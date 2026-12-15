@@ -11,6 +11,10 @@ credentials*.json
 # --- runtime data ---
 pipeline/history.json
 pipeline/episodes/
+pipeline/stats.json
+pipeline/stats.csv
+pipeline/weekly/
+pipeline/daily/
 **/out/
 **/voices/
 *.mp4

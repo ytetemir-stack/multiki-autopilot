@@ -4,6 +4,17 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
+### Added
+- `pipeline/tools/stats.py`: read-only channel stats for the style A/B test — views, likes, hours since publish, views at 48 h (from YouTube Analytics or interpolated from daily snapshots), average % viewed (Analytics, `yt-analytics.readonly`, separate token via `stats.py auth`). Style per video from the daily pack (date, title or a `стиль: <id>` label in the description). Output `stats.json` / `stats.csv` and a Russian summary for `PACK.md`; leader score = 70 % median views at 48 h + 30 % average % viewed; after 14 days a verdict to keep 1–2 styles. `--offline` recomputes without API calls.
+- `pipeline/tools/weekly.py`: weekly compilation of the 5–7 newest finished Shorts into one regular 1920×1080 video (3–5 min) with «Часть N» cards, blurred side fill, loudness normalisation, `cover.jpg`, `WEEKLY.md` with chapters, titles and tags; skips clips used in earlier weeks; `--dry-run` shows the plan only.
+- `pipeline/RUNBOOK_WEEKLY.md`: Sunday procedure; runs as step 7 of the daily task.
+- `config.json`: `ab_test` (start, 14 days) and `weekly` (drop folder, clip count, target length).
+
+### Changed
+- `RUNBOOK.md` step 0 now runs `stats.py`, pastes the summary into `PACK.md` and uses the leader when picking topic and format; publishing step adds a `стиль: <id>` label to the description.
+
 ## [0.2.0] - 2026-12-15
 
 ### Changed

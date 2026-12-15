@@ -3,7 +3,10 @@
   "mode_note": "prompts = каждый день сценарий + промпты для ChatGPT (картинки) и Gemini/Veo (видео). Видео не рендерим и на YouTube не заливаем. Старый режим (рендер + заливка) описан в RUNBOOK_video_legacy.md и config_video_legacy.json.",
   "schedule": "каждый день 19:00 (Asia/Qyzylorda), закончить до 20:00",
   "language": "ru",
-  "target_seconds": [20, 35],
+  "target_seconds": [
+    20,
+    35
+  ],
   "hook_seconds": 1.5,
   "veo_clip_seconds": 8,
   "aspect": "9:16",
@@ -11,11 +14,55 @@
   "series_share": 0.8,
   "series_note": "Примерно 4 дня из 5 — следующая «Часть N» серии про Тарков; в остальные дни — отдельный ролик по самому сильному тренду недели (в том же мире или новый).",
   "styles": [
-    {"id": "flat", "name": "плоский мульт", "status": "active"},
-    {"id": "dark", "name": "мрачный", "status": "active"},
-    {"id": "paint", "name": "кривой, как в Paint", "status": "active"},
-    {"id": "pixel", "name": "пиксель-арт", "status": "active"},
-    {"id": "roblox", "name": "роблокс (через Roblox Studio MCP)", "status": "later"}
+    {
+      "id": "flat",
+      "name": "плоский мульт",
+      "status": "active"
+    },
+    {
+      "id": "dark",
+      "name": "мрачный",
+      "status": "active"
+    },
+    {
+      "id": "paint",
+      "name": "кривой, как в Paint",
+      "status": "active"
+    },
+    {
+      "id": "pixel",
+      "name": "пиксель-арт",
+      "status": "active"
+    },
+    {
+      "id": "roblox",
+      "name": "роблокс (через Roblox Studio MCP)",
+      "status": "later"
+    }
   ],
-  "style_rotation_note": "A/B-тест: каждый день следующий активный стиль по кругу (смотри последний style в history.json). Стиль с status later не брать, пока пользователь не включит."
+  "style_rotation_note": "A/B-тест: каждый день следующий активный стиль по кругу (смотри последний style в history.json). Стиль с status later не брать, пока пользователь не включит.",
+  "ab_test": {
+    "start": "2026-12-15",
+    "days": 14,
+    "utc_offset_hours": 5,
+    "stats_since": "2026-12-01",
+    "note": "Стили тестируются 14 дней с первого пакета. Каждый день tools\\stats.py пишет stats.json/stats.csv; с 14-го дня в PACK.md итог «оставить 1–2 стиля». Оценка стиля: 70 % медиана просмотров за 48 ч + 30 % средний досмотр."
+  },
+  "weekly": {
+    "enabled": true,
+    "day": "воскресенье, шаг 7 ежедневной задачи",
+    "src": "D:\\мультики\\готовые",
+    "out": "weekly",
+    "clips": [
+      5,
+      7
+    ],
+    "target_minutes": [
+      3,
+      5
+    ],
+    "card_seconds": 2,
+    "format": "1920x1080",
+    "note": "По воскресеньям tools\\weekly.py склеивает 5–7 последних готовых шортсов из src в обычное (не Shorts) видео с заставками «Часть N». Загружает пользователь сам."
+  }
 }
