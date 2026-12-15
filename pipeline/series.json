@@ -1,0 +1,27 @@
+{
+  "tarkov": {
+    "title": "Тарков глазами новичка",
+    "next_part": 2,
+    "part_1": "«Тарков за три рейда» (D:\\мультики\\tarkov-3-raids): новичок трижды умирает от собственного шума, выживает, научившись не трогать сухарики, вся добыча — один болт; в финале прячется под стол от шороха пакета.",
+    "tone": "тупой юмор от первого лица, рассказчик-новичок говорит ровно и серьёзно; смерти без крови (чёрный экран, моргающие глаза).",
+    "cast": {
+      "novichok": {
+        "name": "Новичок",
+        "ru": "Худой парень-новичок, рассказчик. Оливковая каска с пятнами, сползает на глаза; торчащие тёмные волосы; пластырь на щеке; коричневая куртка, разгрузка с подсумками, жёлтый рюкзак с бутылкой; бежевые карго, перчатки без пальцев, грязные ботинки. Эмоции крупные: самодовольная ухмылка, глаза-блюдца, пот.",
+        "en": "skinny rookie soldier, olive-green dented helmet with camo spots that keeps sliding over his eyes, spiky dark-brown hair, band-aid on his cheek, worn brown jacket, olive chest rig with pouches, mustard-yellow backpack with a water bottle, beige cargo pants, fingerless gloves, muddy brown boots, long face, big white cartoon eyes"
+      },
+      "dikiy": {
+        "name": "Дикий в олимпийке",
+        "ru": "Коренастый бородатый мужик: тёмно-синяя шапка, красная олимпийка с белыми полосками, серая разгрузка с рацией, тёмные карго. Хмурый, молчаливый, появляется в самый неудобный момент.",
+        "en": "stocky grumpy bearded man, navy knit beanie, red track jacket with white stripes, grey utility vest with a walkie-talkie, dark cargo pants, heavy boots, permanent frown"
+      }
+    },
+    "props_en": "red chips bag with crackers (the crunchy snack), a single rusty bolt as legendary loot",
+    "running_gags": ["каска сползает на глаза", "сухарики, которые хрустят в самый тихий момент", "вся добыча — один болт", "смерть в чёрный экран с моргающими глазами", "Дикий в олимпийке появляется молча"],
+    "rules": "Не используем логотипы, интерфейс, шрифты, музыку и официальных персонажей игры; всё своё: «Тарков» как мир, но экраны, таймеры и метки рейдов нарисованы заново.",
+    "model_sheet": "D:\\мультики\\autopilot\\refs\\tarkov-model-sheet.webp",
+    "parts": [
+      {"part": 1, "date": "2026-12-07", "title": "Тарков за три рейда", "folder": "D:\\мультики\\tarkov-3-raids"}
+    ]
+  }
+}

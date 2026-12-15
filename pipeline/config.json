@@ -1,12 +1,21 @@
 {
-  "schedule": "каждый день 20:00 (Asia/Qyzylorda)",
-  "voice_engine": "gemini",
-  "voice_engine_note": "gemini = бесплатно (10 запросов в день на модель); eleven = ElevenLabs (~1000 кредитов на ролик); eleven_then_gemini = ElevenLabs пока оценка остатка > eleven_reserve_credits",
-  "eleven_credits_at_start": 6500,
-  "eleven_start_date": "2026-12-10",
-  "eleven_reserve_credits": 1500,
-  "upload_privacy": "private",
-  "auto_public": false,
-  "target_seconds": [45, 75],
-  "language": "ru"
+  "mode": "prompts",
+  "mode_note": "prompts = каждый день сценарий + промпты для ChatGPT (картинки) и Gemini/Veo (видео). Видео не рендерим и на YouTube не заливаем. Старый режим (рендер + заливка) описан в RUNBOOK_video_legacy.md и config_video_legacy.json.",
+  "schedule": "каждый день 19:00 (Asia/Qyzylorda), закончить до 20:00",
+  "language": "ru",
+  "target_seconds": [20, 35],
+  "hook_seconds": 1.5,
+  "veo_clip_seconds": 8,
+  "aspect": "9:16",
+  "main_series": "tarkov",
+  "series_share": 0.8,
+  "series_note": "Примерно 4 дня из 5 — следующая «Часть N» серии про Тарков; в остальные дни — отдельный ролик по самому сильному тренду недели (в том же мире или новый).",
+  "styles": [
+    {"id": "flat", "name": "плоский мульт", "status": "active"},
+    {"id": "dark", "name": "мрачный", "status": "active"},
+    {"id": "paint", "name": "кривой, как в Paint", "status": "active"},
+    {"id": "pixel", "name": "пиксель-арт", "status": "active"},
+    {"id": "roblox", "name": "роблокс (через Roblox Studio MCP)", "status": "later"}
+  ],
+  "style_rotation_note": "A/B-тест: каждый день следующий активный стиль по кругу (смотри последний style в history.json). Стиль с status later не брать, пока пользователь не включит."
 }

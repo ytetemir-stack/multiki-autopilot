@@ -87,9 +87,17 @@ python ..\..\tools\youtube.py upload <episode>.mp4 --meta meta.json --thumb thum
 
 Uploads are always private unless `config.json` has `"auto_public": true`; I review and publish by hand.
 
-## Status
+## Daily mode (since v0.2.0): script + prompts
 
-The daily mode is being reworked: instead of rendering and uploading a video, the autopilot will produce a script plus prompts for ChatGPT/Gemini video tools. The rendering engine stays here as the reference implementation.
+Every day at 19:00 the agent follows `pipeline/RUNBOOK.md`: checks how past videos did, analyses trending AI Shorts, picks the next part of the main series (`series.json`, «Тарков глазами новичка · Часть N») and the style of the day (A/B rotation: flat cartoon, dark, crooked MS Paint, pixel art), then writes a 20–35 s script with a hook in the first 1–1.5 s and ready-to-paste prompts:
+
+- **ChatGPT**: character sheet, one keyframe per scene, cover image + cover text
+- **Gemini / Veo**: one 8 s vertical (9:16) clip per scene, with the Russian line, intonation and sounds
+- edit timeline, 3 title options, description and tags
+
+Output: `daily/<date>-<slug>/PACK.md` and `prompts.json`. Nothing is rendered or uploaded; images and clips are made by hand in ChatGPT and Gemini.
+
+The original fully automatic video mode (render + private upload) is kept as `RUNBOOK_video_legacy.md` / `config_video_legacy.json`.
 
 See [CHANGELOG.md](CHANGELOG.md) for releases.
 
