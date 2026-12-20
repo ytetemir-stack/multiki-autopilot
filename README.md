@@ -107,3 +107,7 @@ The original fully automatic video mode (render + private upload) is kept as `RU
 See [CHANGELOG.md](CHANGELOG.md) for releases.
 
 Built with Claude Code.
+
+## License
+
+[MIT](LICENSE)
