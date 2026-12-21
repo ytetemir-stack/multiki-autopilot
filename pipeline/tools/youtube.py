@@ -15,7 +15,7 @@ Commands:
   python youtube.py mine [--n 15]             our latest uploads with views/likes (feedback for topic choice)
 """
 import argparse, base64, hashlib, http.server, json, os, secrets, sys, time, urllib.error, urllib.parse, urllib.request, webbrowser
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, UTC
 
 CFG = os.path.join(os.path.expanduser('~'), '.config', 'autopilot')
 CLIENT = os.path.join(CFG, 'client_secret.json')
@@ -49,7 +49,7 @@ def auth(open_browser=True):
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             code_holder.update({k: v[0] for k, v in q.items()})
             self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers()
-            self.wfile.write('<h2>Готово, окно можно закрыть.</h2>'.encode('utf-8'))
+            self.wfile.write('<h2>Готово, окно можно закрыть.</h2>'.encode())
         def log_message(self, *a): pass
     srv = http.server.HTTPServer(('127.0.0.1', 0), H)
     redirect = f'http://127.0.0.1:{srv.server_port}'
@@ -109,7 +109,7 @@ def call(method, path, params=None, body=None, raw=None, ctype=None, full_url=No
             msg = e.read().decode('utf-8', 'replace')[:800]
             if e.code in (500, 502, 503, 504):
                 print('HTTP', e.code, 'retry', flush=True); time.sleep(5 * (attempt + 1)); continue
-            raise SystemExit(f'HTTP {e.code} {method} {path or url[:60]}: {msg}')
+            raise SystemExit(f'HTTP {e.code} {method} {path or url[:60]}: {msg}') from None
     raise SystemExit('gave up after retries')
 
 
@@ -145,7 +145,7 @@ def upload(video, meta_path, thumb=None, privacy='private'):
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 code = getattr(e, 'code', None)
                 if code and code not in (308, 500, 502, 503, 504):
-                    raise SystemExit(f'upload HTTP {code}: {e.read().decode("utf-8", "replace")[:800]}')
+                    raise SystemExit(f'upload HTTP {code}: {e.read().decode("utf-8", "replace")[:800]}') from None
                 print('upload interrupted, resuming:', e, flush=True); time.sleep(5 * (attempt + 1))
                 q = urllib.request.Request(loc, data=b'', method='PUT', headers={'Authorization': 'Bearer ' + access_token(), 'Content-Range': f'bytes */{size}'})
                 try:
@@ -177,7 +177,7 @@ QUERIES = ['мультик ии shorts', 'нейросеть мультик см
 
 
 def trends(days, out):
-    after = (datetime.now(timezone.utc) - timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    after = (datetime.now(UTC) - timedelta(days=days)).strftime('%Y-%m-%dT%H:%M:%SZ')
     seen, ids = set(), []
     for q in QUERIES:
         r = call('GET', '/search', {'part': 'snippet', 'q': q, 'type': 'video', 'videoDuration': 'short', 'order': 'viewCount',
@@ -190,7 +190,7 @@ def trends(days, out):
         r = call('GET', '/videos', {'part': 'snippet,statistics,contentDetails', 'id': ','.join(ids[i:i + 50])})
         for v in r.get('items', []):
             pub = datetime.fromisoformat(v['snippet']['publishedAt'].replace('Z', '+00:00'))
-            age_d = max((datetime.now(timezone.utc) - pub).total_seconds() / 86400, .25)
+            age_d = max((datetime.now(UTC) - pub).total_seconds() / 86400, .25)
             views = int(v['statistics'].get('viewCount', 0))
             rows.append({'id': v['id'], 'url': 'https://youtube.com/shorts/' + v['id'], 'title': v['snippet']['title'],
                          'channel': v['snippet']['channelTitle'], 'views': views, 'views_per_day': int(views / age_d),

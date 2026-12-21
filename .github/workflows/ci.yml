@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python (ruff + compile + --help smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install ruff==0.16.9 pillow
+      - name: Ruff
+        run: ruff check --output-format=github .
+      - name: Compile all .py
+        run: python -m compileall -q pipeline
+      - name: Scripts start (--help, no keys or network)
+        run: |
+          set -e
+          for f in pipeline/tools/stats.py pipeline/tools/thumb.py pipeline/tools/trends.py \
+                   pipeline/tools/weekly.py pipeline/tools/youtube.py \
+                   pipeline/template/tools/asr.py pipeline/template/tools/tts_eleven.py \
+                   pipeline/template/tools/tts_gemini.py; do
+            echo "::group::$f"
+            python "$f" --help
+            echo "::endgroup::"
+          done
+
+  js-json:
+    name: JS syntax + JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: node --check every .js
+        run: git ls-files '*.js' | xargs -n1 node --check
+      - name: Every .json parses
+        run: git ls-files '*.json' | xargs -I{} node -e "JSON.parse(require('fs').readFileSync('{}','utf8'))" && echo "JSON ok"
+
+  powershell:
+    name: PowerShell syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse every .ps1
+        shell: pwsh
+        run: |
+          $bad = 0
+          foreach ($f in git ls-files '*.ps1') {
+            $errs = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errs) | Out-Null
+            if ($errs) { $bad++; $errs | ForEach-Object { Write-Output "::error file=$f,line=$($_.Extent.StartLineNumber)::$($_.Message)" } }
+            else { Write-Output "ok  $f" }
+          }
+          if ($bad) { exit 1 }

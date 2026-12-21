@@ -1,0 +1,20 @@
+# Ruff config for CI.
+# The code uses a compact style on purpose (`import a, b`, `a = 1; b = 2`, `if x: y`),
+# so the pure-style rules are off. Everything that catches real bugs (F, B) stays on.
+target-version = "py312"
+
+[lint]
+select = ["F", "E", "W", "B", "UP"]
+ignore = [
+  "E401",  # several modules in one import line
+  "E501",  # long lines
+  "E701",  # `if x: y` on one line
+  "E702",  # several statements joined with `;`
+  "E731",  # lambda assignment
+  "E741",  # short names like `l`
+  "B905",  # zip() without strict=
+]
+
+[lint.per-file-ignores]
+# mix.py adds the render library's audio folder to sys.path before importing sfx.
+"**/mix.py" = ["E402"]

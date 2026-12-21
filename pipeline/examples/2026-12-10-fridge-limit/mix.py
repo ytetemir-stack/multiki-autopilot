@@ -34,7 +34,7 @@ def blip(): return norm(pad_to(sweep(700, 1600, .12) * env_exp(.12, .05), .2))
 def bonk(): x = pad_to(thump(1, 95), .4); x[:len(clack(.7))] += clack(.7) * .5; return norm(x)
 def steps(d, rate=.28):
     out = np.zeros(int((d + .3) * SR))
-    for k, s in enumerate(np.arange(0, d, rate)): x = step(.8 + .2 * rng.random()) * .7 + pad_to(thump(.4, 120), .05) * .5; i = int(s * SR); out[i:i + len(x)] += x[:len(out) - i]
+    for s in np.arange(0, d, rate): x = step(.8 + .2 * rng.random()) * .7 + pad_to(thump(.4, 120), .05) * .5; i = int(s * SR); out[i:i + len(x)] += x[:len(out) - i]
     return norm(out) * .6
 def cloth(v=1.): d = .3; return norm(lp(nz(d), 1600) * np.sin(np.pi * t_(d) / d) ** 2) * .45 * v
 def squeak(d):
@@ -55,7 +55,7 @@ def gulp(): return norm(pad_to(sweep(380, 140, .18) * env_exp(.18, .07), .3))
 def slip(): return norm(pad_to(sweep(500, 1400, .3) * .6 * np.sin(np.pi * t_(.3) / .3), .4))
 def splash():
     d = 1.2; x = bp(nz(d), 300, 6000) * env_exp(d, .12) + pad_to(thump(1, 70), d) * .7
-    for k in range(14): s = .1 + rng.random() * .8; dr = pad_to(sweep(1800 + rng.random() * 1500, 900, .05) * env_exp(.05, .015), .06); i = int(s * SR); x[i:i + len(dr)] += dr * .3
+    for _ in range(14): s = .1 + rng.random() * .8; dr = pad_to(sweep(1800 + rng.random() * 1500, 900, .05) * env_exp(.05, .015), .06); i = int(s * SR); x[i:i + len(dr)] += dr * .3
     return norm(x)
 def birds(d):
     out = np.zeros(int(round(d * SR)))

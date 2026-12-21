@@ -2,7 +2,7 @@
 Usage: <lemo venv python> thumb.py poster.jpg "ТЕКСТ ОБЛОЖКИ" -o thumbnail.jpg [--accent "СЛОВО"]
 The accent word (e.g. a number) is painted yellow, the rest white, thick black outline."""
 import argparse, os, textwrap
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT = os.path.join(HERE, 'template', 'fonts', 'Nunito.ttf')
 ap = argparse.ArgumentParser(); ap.add_argument('poster'); ap.add_argument('text'); ap.add_argument('-o', default='thumbnail.jpg')

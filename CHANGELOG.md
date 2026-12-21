@@ -4,6 +4,12 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- GitHub Actions CI (`.github/workflows/ci.yml`): ruff (`ruff.toml`), compile of all `.py`, `--help` smoke run of the pipeline scripts, `node --check` for every `.js`, JSON parse check, PowerShell syntax check for `.ps1`. CI badge in README.
+
+### Fixed
+- Lint cleanups with no behaviour change: unused imports removed, `timezone.utc` → `UTC`, unused loop variables, `raise ... from None` for HTTP errors.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

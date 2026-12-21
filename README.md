@@ -1,5 +1,7 @@
 # Multiki Autopilot
 
+[![CI](https://github.com/ytetemir-stack/multiki-autopilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ytetemir-stack/multiki-autopilot/actions/workflows/ci.yml)
+
 A personal AI pipeline that makes one original vertical cartoon a day and uploads it to my YouTube channel **Matadora4k**.
 
 1. **Trends** — finds the week's most-watched animated Shorts and has an AI video model break down their hook, structure and pacing.

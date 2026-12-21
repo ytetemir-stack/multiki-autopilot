@@ -23,7 +23,7 @@ Style of a video, first match wins:
   4. published before the test started -> "до теста"; otherwise "?"
 """
 import argparse, csv, difflib, json, os, re, statistics, sys, time, urllib.error, urllib.parse, urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -83,7 +83,7 @@ def report(token, **params):
     try:
         r = json.load(urllib.request.urlopen(req, timeout=60))
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f'Analytics HTTP {e.code}: {e.read().decode("utf-8", "replace")[:300]}')
+        raise RuntimeError(f'Analytics HTTP {e.code}: {e.read().decode("utf-8", "replace")[:300]}') from None
     cols = [h['name'] for h in r.get('columnHeaders', [])]
     return [dict(zip(cols, row)) for row in r.get('rows', []) or []]
 
@@ -304,7 +304,7 @@ def main():
     old = load(a.out, {})
     if a.summary:
         print(old.get('summary_md') or 'stats.json ещё нет: запусти python tools\\stats.py'); return
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if a.offline:
         if not old.get('videos'): sys.exit('stats.json пустой: --offline нечего пересчитывать')
         channel = old.get('channel')
