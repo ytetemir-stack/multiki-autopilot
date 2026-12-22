@@ -6,8 +6,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 - GitHub Actions CI (`.github/workflows/ci.yml`): ruff (`ruff.toml`), compile of all `.py`, `--help` smoke run of the pipeline scripts, `node --check` for every `.js`, JSON parse check, PowerShell syntax check for `.ps1`. CI badge in README.
+- Tests (`tests/`, pytest) for `stats.py`, `weekly.py`, `youtube.py`, `trends.py`, `thumb.py` and the episode tools, with no network or API keys; a «Tests» job in CI.
 
 ### Fixed
+- `youtube.py upload`: if the connection broke after the last byte, the finished video is recognised instead of being sent again; an outage during the resume check no longer aborts the upload.
+- `stats.py`: videos with a `стиль: <id>` label are linked to their pack again, so series and part reach the format summary; `--offline` keeps labelled styles and 48 h views from Analytics; an expired Analytics token no longer stops the whole run; missing retention is not scored as 0 %; no 48 h estimate from snapshots that are both far from 48 h; numbers from a million up are not printed as `1.2e+06`; packs without a folder do not crash it.
+- `weekly.py`: a rerun on the same day rebuilds the video with the same clips plus the new ones; `--dry-run` no longer overwrites a finished build; broken files do not use up a slot; a clip whose soundtrack is shorter than the picture is not cut.
+- `words.py`: no crash when the episode has other line ids than the template; word times never go backwards.
+- `voice.py`: the kid voice has the same pitch with Gemini (24 kHz) and ElevenLabs (44.1 kHz) takes.
+- `tts_gemini.py`: retries network errors and replies without audio; clear message when there is no key file.
+- `thumb.py`: `--accent "20!"` matches the word `20`.
 - Lint cleanups with no behaviour change: unused imports removed, `timezone.utc` → `UTC`, unused loop variables, `raise ... from None` for HTTP errors.
 
 ## [0.3.0] - 2026-12-15

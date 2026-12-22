@@ -22,7 +22,8 @@ for l in L:
     src = os.path.join(RAW_VOICE_DIR, l['id'] + '.wav')
     if l.get('who') == 'vovan':   # kid: pitch up ~3.4 semitones, keep it slow and pompous
         tmp = os.path.join(HERE, 'out', '_v.wav')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', 'asetrate=44100*1.22,aresample=44100,atempo=0.9', tmp], check=True); src = tmp
+        rate = sf.info(src).samplerate   # ElevenLabs takes are 44.1 kHz, Gemini ones 24 kHz
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', f'asetrate={round(rate * 1.22)},aresample={rate},atempo=0.9', tmp], check=True); src = tmp
     y, sr = sf.read(src)
     if y.ndim > 1: y = y.mean(1)
     if l.get('who') == 'nar': sr = sr * 1.13   # younger and brisker: play back faster

@@ -17,7 +17,8 @@ Commands:
   python stats.py auth [--no-browser]
 
 Style of a video, first match wins:
-  1. a label in the description: "стиль: flat" / "style: pixel" (flat|dark|paint|pixel|roblox)
+  1. a label in the description: "стиль: flat" / "style: pixel" (flat|dark|paint|pixel|roblox);
+     the PACK itself (series, part) is still looked up by title or date
   2. the title is close to a title of a PACK (history.json packs[].title or prompts.json titles)
   3. publish date (local time) == PACK date, else the nearest earlier PACK within 2 days
   4. published before the test started -> "до теста"; otherwise "?"
@@ -37,6 +38,7 @@ ANALYTICS = 'https://youtubeanalytics.googleapis.com/v2/reports'
 STYLES = ('flat', 'dark', 'paint', 'pixel', 'roblox')
 STYLE_NAMES = {'flat': 'плоский', 'dark': 'мрачный', 'paint': 'Paint', 'pixel': 'пиксель-арт', 'roblox': 'роблокс',
                'до теста': 'до теста', '?': 'не определён'}
+LABEL = 'метка в описании'
 OUT_JSON = os.path.join(ROOT, 'stats.json')
 OUT_CSV = os.path.join(ROOT, 'stats.csv')
 
@@ -121,15 +123,17 @@ def packs():
     return res
 
 
+def local_date(v):
+    return datetime.fromisoformat(v['published_at'].replace('Z', '+00:00')).astimezone(TZ).date()
+
+
 def norm(t):
     t = re.sub(r'#\w+', '', t.lower())
     return re.sub(r'[^\w ]+', ' ', t).split()
 
 
-def match_style(v, pks, used):
-    m = re.search(r'(?:стиль|style)\s*[:=]\s*(' + '|'.join(STYLES) + r')\b', v['description'], re.I)
-    if m:
-        return m.group(1).lower(), None, 'метка в описании'
+def find_pack(v, pks, used, style=None):
+    """PACK a video was made from: (pack, why) by title, then by date (only packs of `style` if it is known)."""
     best, score = None, 0.0
     for p in pks:
         for t in p['titles']:
@@ -137,14 +141,24 @@ def match_style(v, pks, used):
             if r > score:
                 best, score = p, r
     if best and score >= 0.6:
-        return best.get('style') or '?', best, f'название ≈ пакету ({score:.2f})'
-    pub_local = datetime.fromisoformat(v['published_at'].replace('Z', '+00:00')).astimezone(TZ).date()
-    cands = [p for p in pks if p.get('date') and p['folder'] not in used
+        return best, f'название ≈ пакету ({score:.2f})'
+    pub_local = local_date(v)
+    cands = [p for p in pks if p.get('date') and p.get('folder') not in used and (style is None or p.get('style') == style)
              and 0 <= (pub_local - datetime.fromisoformat(p['date']).date()).days <= 2]
     if cands:
-        p = max(cands, key=lambda p: p['date'])
-        return p.get('style') or '?', p, 'дата публикации ↔ дата пакета'
-    if TEST.get('start') and str(pub_local) < TEST['start']:
+        return max(cands, key=lambda p: p['date']), 'дата публикации ↔ дата пакета'
+    return None, None
+
+
+def match_style(v, pks, used):
+    m = re.search(r'(?:стиль|style)\s*[:=]\s*(' + '|'.join(STYLES) + r')\b', v['description'], re.I)
+    if m:
+        style = m.group(1).lower()
+        return style, find_pack(v, pks, used, style)[0], LABEL
+    p, why = find_pack(v, pks, used)
+    if p:
+        return p.get('style') or '?', p, why
+    if TEST.get('start') and str(local_date(v)) < TEST['start']:
         return 'до теста', None, 'опубликовано до старта теста'
     return '?', None, 'нет пакета рядом по дате'
 
@@ -155,7 +169,7 @@ def views_at(snaps, hours=48):
     prev = [0.0, 0, 0]
     for s in snaps:
         if s[0] >= hours:
-            if s[0] - hours > 24 and prev[0] == 0:   # first look is far after 48 h: proportional guess is too rough
+            if s[0] - hours > 24 and hours - prev[0] > 24:   # no snapshot within a day of 48 h: the guess is too rough
                 return None
             k = (hours - prev[0]) / (s[0] - prev[0]) if s[0] > prev[0] else 1
             return round(prev[1] + k * (s[1] - prev[1]))
@@ -185,7 +199,7 @@ def build(channel, videos, old, analytics, a_err, now):
             if not snaps[v['id']] or snaps[v['id']][-1][0] < hours - 0.5:
                 snaps[v['id']].append([hours, v['views'], v['likes']])
         style, pack, why = match_style(v, pks, used)
-        if pack: used.add(pack['folder'])
+        if pack: used.add(pack.get('folder'))
         a = analytics.get(v['id'], {})
         v48, src = views_at(snaps.get(v['id'], [])), 'снимки'
         if a.get('views_48h') is not None:
@@ -199,7 +213,7 @@ def build(channel, videos, old, analytics, a_err, now):
                      'views_48h': v48, 'views_48h_source': src,
                      'avg_view_pct': a.get('averageViewPercentage'), 'avg_view_sec': a.get('averageViewDuration'),
                      'style': style, 'style_source': why,
-                     'pack': pack['folder'] if pack else None,
+                     'pack': pack.get('folder') if pack else None,
                      'format': (pack.get('series') or 'разовый') if pack else None,
                      'part': pack.get('part') if pack else None})
     by_style = {}
@@ -247,7 +261,7 @@ def rank(by_style, test):
     # 70 % weight on views at 48 h, 30 % on average % viewed (when there is retention data)
     def score(d):
         a = (d['median_views_48h'] or 0) / top48
-        b = (d['avg_view_pct'] or 0) / topret if any(x['avg_view_pct'] for _, x in scored) else a
+        b = a if d['avg_view_pct'] is None else d['avg_view_pct'] / topret   # no data is not 0 % viewed
         return round(0.7 * a + 0.3 * b, 3)
     order = sorted(((s, score(d)) for s, d in scored), key=lambda x: -x[1])
     leader = {'style': order[0][0], 'score': order[0][1], 'ranking': order}
@@ -260,7 +274,7 @@ def rank(by_style, test):
 
 
 def fmt(x, suf=''):
-    return '—' if x is None else f'{x:g}{suf}' if isinstance(x, (int, float)) else str(x)
+    return '—' if x is None else f'{x:.12g}{suf}' if isinstance(x, (int, float)) else str(x)
 
 
 def summary(s):
@@ -308,19 +322,21 @@ def main():
     if a.offline:
         if not old.get('videos'): sys.exit('stats.json пустой: --offline нечего пересчитывать')
         channel = old.get('channel')
-        videos = [{**r, 'description': ''} for r in old['videos']]
-        analytics = {r['id']: {'averageViewPercentage': r['avg_view_pct'], 'averageViewDuration': r['avg_view_sec']}
-                     for r in old['videos'] if r.get('avg_view_pct') is not None}
+        # descriptions are not stored, so put the style label back; keep the 48 h views that came from Analytics
+        videos = [{**r, 'description': f"стиль: {r['style']}" if r.get('style_source') == LABEL else ''} for r in old['videos']]
+        analytics = {r['id']: {'averageViewPercentage': r.get('avg_view_pct'), 'averageViewDuration': r.get('avg_view_sec'),
+                               'views_48h': r.get('views_48h') if r.get('views_48h_source') == 'analytics' else None}
+                     for r in old['videos']}
         a_err = old.get('analytics_error')
     else:
         channel, videos = fetch_videos(a.n, TEST.get('stats_since', '2026-12-01'))
         for v in videos: v['fresh'] = True
         analytics, a_err = {}, None
-        tok = analytics_token()
-        if not tok:
-            a_err = 'нет токена с yt-analytics.readonly (python tools\\stats.py auth)'
-        elif videos:
-            try:
+        try:
+            tok = analytics_token()
+            if not tok:
+                a_err = 'нет токена с yt-analytics.readonly (python tools\\stats.py auth)'
+            elif videos:
                 ids = ','.join(v['id'] for v in videos)
                 first = min(v['published_at'][:10] for v in videos)
                 today = now.strftime('%Y-%m-%d')
@@ -334,8 +350,8 @@ def main():
                     days = report(tok, startDate=str(d0), endDate=str(d0 + timedelta(days=1)), dimensions='day',
                                   filters='video==' + v['id'], metrics='views')
                     if days: analytics.setdefault(v['id'], {})['views_48h'] = int(sum(d['views'] for d in days))
-            except RuntimeError as e:
-                a_err = str(e)
+        except (RuntimeError, OSError, SystemExit) as e:   # SystemExit: yt.post_form when the refresh token has expired
+            a_err = str(e)
     s = build(channel, videos, old, analytics, a_err, now)
     json.dump(s, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     cols = ['published_local', 'hours_since_publish', 'style', 'format', 'part', 'views', 'views_48h', 'views_48h_source',

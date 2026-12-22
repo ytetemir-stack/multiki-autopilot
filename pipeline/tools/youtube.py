@@ -120,6 +120,20 @@ def whoami():
     if not r.get('items'): print('у этого аккаунта нет канала')
 
 
+def upload_progress(loc, size, sent):
+    """Ask a resumable session how far it got: (finished video or None, next byte to send)."""
+    try:
+        q = urllib.request.Request(loc, data=b'', method='PUT', headers={'Authorization': 'Bearer ' + access_token(), 'Content-Range': f'bytes */{size}'})
+        r = urllib.request.urlopen(q, timeout=60)
+        return json.loads(r.read().decode('utf-8')), size   # everything had arrived, only the reply was lost
+    except urllib.error.HTTPError as e:
+        if e.code != 308: return None, sent
+        rng = e.headers.get('Range')
+        return None, int(rng.split('-')[1]) + 1 if rng else 0
+    except (urllib.error.URLError, TimeoutError, ConnectionError):
+        return None, sent   # still offline: the next attempt asks again
+
+
 def upload(video, meta_path, thumb=None, privacy='private'):
     m = json.load(open(meta_path, encoding='utf-8'))
     body = {
@@ -137,9 +151,9 @@ def upload(video, meta_path, thumb=None, privacy='private'):
     with open(video, 'rb') as f:
         for attempt in range(6):
             f.seek(sent); chunk = f.read()
-            h = {'Authorization': 'Bearer ' + access_token(), 'Content-Type': 'video/mp4',
-                 'Content-Range': f'bytes {sent}-{size - 1}/{size}'}
             try:
+                h = {'Authorization': 'Bearer ' + access_token(), 'Content-Type': 'video/mp4',
+                     'Content-Range': f'bytes {sent}-{size - 1}/{size}' if sent < size else f'bytes */{size}'}
                 r = urllib.request.urlopen(urllib.request.Request(loc, data=chunk, headers=h, method='PUT'), timeout=1800)
                 res = json.loads(r.read().decode('utf-8')); break
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
@@ -147,12 +161,8 @@ def upload(video, meta_path, thumb=None, privacy='private'):
                 if code and code not in (308, 500, 502, 503, 504):
                     raise SystemExit(f'upload HTTP {code}: {e.read().decode("utf-8", "replace")[:800]}') from None
                 print('upload interrupted, resuming:', e, flush=True); time.sleep(5 * (attempt + 1))
-                q = urllib.request.Request(loc, data=b'', method='PUT', headers={'Authorization': 'Bearer ' + access_token(), 'Content-Range': f'bytes */{size}'})
-                try:
-                    urllib.request.urlopen(q, timeout=60)
-                except urllib.error.HTTPError as e2:
-                    rng = e2.headers.get('Range')
-                    sent = int(rng.split('-')[1]) + 1 if rng else 0
+                res, sent = upload_progress(loc, size, sent)
+                if res: break
         else:
             raise SystemExit('upload gave up')
     vid = res['id']

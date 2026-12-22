@@ -1,0 +1,8 @@
+# Tests and lint only (CI). The pipeline tools themselves need what README lists under Requirements.
+pytest==9.1.1
+ruff==0.16.9
+pillow
+numpy
+scipy
+soundfile
+soxr
