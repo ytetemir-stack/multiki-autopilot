@@ -14,6 +14,14 @@ The daily run is driven by an AI coding agent (Claude Code) on a schedule: it fo
 
 Site + privacy policy: https://ytetemir-stack.github.io/multiki-autopilot/
 
+## Demo
+
+[![The example episode, rendered by the pipeline's own engine](docs/media/multiki-demo.gif)](docs/media/multiki-demo.mp4)
+
+![Frames from the example episode](docs/media/frames.jpg)
+
+<sub>[`examples/2026-12-10-fridge-limit`](pipeline/examples/2026-12-10-fridge-limit) rendered frame by frame from its own `story.js`/`main.js` with the synthesized score from `music/score.py` ([MP4 with music, 57 s](docs/media/multiki-demo.mp4); the GIF is the first 14 s). Rendered at half size (540×960) without the voice track, because voices are not stored in the repo. The small `core/lib.js` math helpers that live in the external rendering library were stubbed for this render.</sub>
+
 ## Repository layout
 
 ```
