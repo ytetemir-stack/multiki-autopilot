@@ -23,10 +23,12 @@ for l in L:
     end = D[l['id']] - .1
     for i in range(len(toks)):
         if T[i] is None:
-            prev = T[i - 1][1] if i and T[i - 1] else .05
+            prev = T[i - 1][1] if i else None
             j = next((k for k in range(i + 1, len(toks)) if T[k]), None); nxt = T[j][0] if j is not None else end
+            if prev is None: prev = min(.05, nxt)
+            nxt = max(nxt, prev)   # neighbours may touch or overlap: never go back in time
             n = (j if j is not None else len(toks)) - i; d = (nxt - prev) / max(n, 1); T[i] = (prev, prev + d)
     out[l['id']] = [{'w': w, 't0': round(a, 3), 't1': round(b, 3)} for w, (a, b) in zip(toks, T)]
 json.dump(out, open(os.path.join(HERE, 'voices/words.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print(len(out), 'lines')
-for k in ('n05', 'n07', 'n08', 'n09'): print(k, [(w['w'], w['t0']) for w in out[k]])
+for k, ws in out.items(): print(k, [(w['w'], w['t0']) for w in ws])

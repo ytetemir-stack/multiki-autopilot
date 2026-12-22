@@ -49,39 +49,45 @@ def probe(path):
             'audio': any(s.get('codec_type') == 'audio' for s in j.get('streams', []))}
 
 
-def used_before(out_root):
+def used_before(out_root, day=None):
+    """Clips of earlier compilations. `day` itself is skipped, so a rerun rebuilds the same video."""
     used = set()
     if os.path.isdir(out_root):
         for d in os.listdir(out_root):
+            if d == day: continue
             for c in load(os.path.join(out_root, d, 'weekly.json'), {}).get('clips', []):
                 if not load(os.path.join(out_root, d, 'weekly.json'), {}).get('dry_run'):
                     used.add(os.path.normcase(os.path.abspath(c['path'])))
     return used
 
 
-def pick(src, out_root, lo, hi):
+def pick(src, out_root, lo, hi, day=None):
     files = []
     for name in os.listdir(src):
         p = os.path.join(src, name)
         if os.path.isfile(p) and name.lower().endswith(EXT):
             files.append(p)
     files.sort(key=os.path.getmtime, reverse=True)
-    used = used_before(out_root)
+    used = used_before(out_root, day)
     fresh = [p for p in files if os.path.normcase(os.path.abspath(p)) not in used]
-    chosen, notes = fresh[:hi], []
-    if len(chosen) < lo:
-        extra = [p for p in files if p not in chosen][:lo - len(chosen)]
-        if extra:
-            notes.append(f'новых шортсов только {len(chosen)}, добавлены {len(extra)} из прошлых недель')
-        chosen += extra
-    clips = []
-    for p in chosen:
-        info = probe(p)
-        if not info or info['duration'] < 3:
-            notes.append(f'пропущен {os.path.basename(p)}: не читается ffprobe или короче 3 с')
-            continue
-        clips.append({'path': p, 'name': os.path.basename(p), **info,
-                      'mtime': datetime.fromtimestamp(os.path.getmtime(p)).strftime('%Y-%m-%d')})
+    clips, notes = [], []
+
+    def take(paths, limit):   # a broken file must not use up a slot, so probe until there are enough good ones
+        for p in paths:
+            if len(clips) >= limit: break
+            info = probe(p)
+            if not info or info['duration'] < 3:
+                notes.append(f'пропущен {os.path.basename(p)}: не читается ffprobe или короче 3 с')
+                continue
+            clips.append({'path': p, 'name': os.path.basename(p), **info,
+                          'mtime': datetime.fromtimestamp(os.path.getmtime(p)).strftime('%Y-%m-%d')})
+
+    take(fresh, hi)
+    new = len(clips)
+    if new < lo:
+        take([p for p in files if p not in fresh], lo)
+        if len(clips) > new:
+            notes.append(f'новых шортсов только {new}, добавлены {len(clips) - new} из прошлых недель')
     clips.sort(key=lambda c: os.path.getmtime(c['path']))   # oldest first: the story of the week in order
     return clips, notes
 
@@ -135,10 +141,10 @@ def render(clips, out_mp4, W, H, card_s, tmp):
         cmd = ['ffmpeg', '-y', '-v', 'error', '-i', c['path']]
         if not c['audio']:
             cmd += ['-f', 'lavfi', '-t', str(c['duration']), '-i', 'anullsrc=r=48000:cl=stereo']
-        cmd += ['-filter_complex', vf + (';[0:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]' if c['audio'] else ''),
+        cmd += ['-filter_complex', vf + (';[0:a]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000,apad[a]' if c['audio'] else ''),
                 '-map', '[v]', '-map', '[a]' if c['audio'] else '1:a',
                 '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
-                '-shortest', seg]
+                '-t', str(c['duration']), seg]   # silence fills a short soundtrack: the clip must keep its length
         run(cmd)
         parts += [card, seg]
     lst = os.path.join(tmp, 'list.txt')
@@ -199,7 +205,7 @@ def main():
     a = ap.parse_args()
     if not shutil.which('ffmpeg') or not shutil.which('ffprobe'): sys.exit('нет ffmpeg/ffprobe в PATH')
     os.makedirs(a.src, exist_ok=True)
-    clips, notes = pick(a.src, a.out, a.min, a.max)
+    clips, notes = pick(a.src, a.out, a.min, a.max, a.date)
     if not clips:
         sys.exit(f'в {a.src} нет готовых шортсов: склейка пропущена')
     if len(clips) < a.min:
@@ -229,6 +235,8 @@ def main():
             cover(clips, os.path.join(day_dir, 'cover.jpg'), tmp)
         real = probe(mp4)['duration']
         print(f'готово: {mp4} ({ts(real)})')
+    if a.dry_run and load(os.path.join(day_dir, 'weekly.json'), {}).get('video'):
+        print('за эту дату видео уже собрано: WEEKLY.md и weekly.json не тронуты'); return
     open(os.path.join(day_dir, 'WEEKLY.md'), 'w', encoding='utf-8').write(weekly_md(a.date, clips, chapters, t, notes, mp4, a.dry_run))
     json.dump({'date': a.date, 'dry_run': a.dry_run, 'video': None if a.dry_run else mp4, 'duration': round(t, 1), 'notes': notes,
                'clips': [{'path': c['path'], 'title': c['title'], 'duration': c['duration']} for c in clips]},

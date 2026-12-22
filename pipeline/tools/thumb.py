@@ -19,7 +19,7 @@ size = 150
 while size > 60 and max(d.textlength(l, font=F(size)) for l in lines) > 990: size -= 6
 font = F(size)
 y = 170
-acc = set(a.accent.upper().split())
+acc = {w.strip('!?.,') for w in a.accent.upper().split()}
 for ln in lines:
     words = ln.split(); widths = [d.textlength(w + ' ', font=font) for w in words]; x = (1080 - sum(widths) + d.textlength(' ', font=font)) / 2
     for w, ww in zip(words, widths):
